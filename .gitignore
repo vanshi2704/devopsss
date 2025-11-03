@@ -1,0 +1,19 @@
+# .gitignore
+
+# Environment variables
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+
+# Scraper output files
+*.json
+
+# Local downloads
+downloads/

@@ -1,0 +1,35 @@
+# .gitlab-ci.yml
+
+stages:
+  - build
+  - run
+
+build_docker_image:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  tags:
+    - docker # This job will be picked up by your local runner tagged 'docker'
+  script:
+    - echo "Building Docker image..."
+    - docker build -t my-shopping-app:$CI_COMMIT_SHA .
+    - docker save -o image.tar my-shopping-app:$CI_COMMIT_SHA
+  artifacts:
+    paths:
+      - image.tar
+
+run_locally:
+  stage: run
+  tags:
+    - docker # This job will also be picked up by your local runner
+  script:
+    - echo "Loading Docker image from previous stage..."
+    - docker load -i image.tar
+    - echo "Stopping any old running container..."
+    - docker stop shopping-app || true && docker rm shopping-app || true
+    - echo "Starting new container..."
+    # The --env-file flag injects your local .env secrets into the container
+    - docker run -d -p 5000:8000 --env-file ./.env --name shopping-app my-shopping-app:$CI_COMMIT_SHA
+    - echo "Application is running locally on http://localhost:5000/whatsapp"
+    - echo "View container logs with: docker logs -f shopping-app"

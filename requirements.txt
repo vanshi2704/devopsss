@@ -1,0 +1,9 @@
+# requirements.txt
+Flask
+gunicorn
+twilio
+requests
+pillow
+google-generativeai
+playwright
+beautifulsoup4
